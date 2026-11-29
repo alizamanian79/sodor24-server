@@ -86,6 +86,7 @@ public class CompanyCaServiceImpl implements CompanyCaService {
                 .company(company)
                 .subscriptionPlan(subscription)
                 .validityDays(subscription.getValidDays())
+                .totalSignatureCount(subscription.getSignaturesCount())
                 .usersCount(subscription.getUsersCount())
                 .signaturesCount(subscription.getSignaturesCount())
                 .isActive(false)

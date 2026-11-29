@@ -7,6 +7,7 @@ import com.app.server.model.User;
 import com.app.server.model.UserCa;
 import com.app.server.model.companies.CompanyCa;
 import com.app.server.repository.UserCaRepository;
+import com.app.server.repository.companies.CompanyCaRepository;
 import com.app.server.service.CompanyCaService;
 import com.app.server.service.UserCaService;
 import com.app.server.service.UserService;
@@ -33,7 +34,7 @@ public class UserCaServiceImpl implements UserCaService {
 
     private final CertificateProducer certificateProducer;
     private final UserService userService;
-    private final CompanyCaService companyCaService;
+    private final CompanyCaRepository companyCaRepository;
 
     @Override
     public List<UserCa> list() {
@@ -57,17 +58,28 @@ public class UserCaServiceImpl implements UserCaService {
 
 
 
+    @Transactional
     @Override
     public UserCa createUserCa(UserCaRequestDto req) {
 
         User user = userService.getUserBySlug(req.getUserSlug());
-        CompanyCa companyCa = companyCaService.findCompanyCaBySlug(req.getCompanyCaSlug());
 
-        if (companyCa.getSignaturesCount()< req.getSignatureCount()){
-            throw new AppBadRequestException("تعداد امضای اختصاص داده شده شما بیش از حد مجاز شرکت میباشد");
+        CompanyCa companyCa = companyCaRepository
+                .findBySlugForUpdate(req.getCompanyCaSlug())
+                .orElseThrow(() -> new AppNotFoundException(
+                        "گواهی شرکت یافت نشد"
+                ));
+
+
+
+        if (companyCa.getSignaturesCount() == null ||
+                companyCa.getSignaturesCount() < req.getSignatureCount()) {
+            throw new AppBadRequestException(
+                    "تعداد امضاهای درخواستی بیشتر از ظرفیت باقی‌مانده شرکت است"
+            );
         }
 
-        UserCa createUserCa = UserCa.builder()
+        UserCa userCa = UserCa.builder()
                 .companyCa(companyCa)
                 .user(user)
                 .amount(BigDecimal.ZERO)
@@ -78,13 +90,17 @@ public class UserCaServiceImpl implements UserCaService {
                 .signatureCount(req.getSignatureCount())
                 .totalSignatureCount(req.getSignatureCount())
                 .status("pending")
-                .privateKeyPassword(passwordEncoder.encode(req.getPrivateKeyPassword()))
+                .privateKeyPassword(
+                        passwordEncoder.encode(req.getPrivateKeyPassword())
+                )
                 .build();
-      return   userCaRepository.save(createUserCa);
 
+        companyCa.setSignaturesCount(
+                companyCa.getSignaturesCount() - req.getSignatureCount()
+        );
+
+        return userCaRepository.save(userCa);
     }
-
-
 
 
 

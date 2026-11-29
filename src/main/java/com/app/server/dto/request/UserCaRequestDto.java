@@ -27,16 +27,17 @@ public class UserCaRequestDto {
 
     @ToString.Exclude // جلوگیری از لو رفتن رمز در لاگ
     @NotBlank(message = "رمز کلید خصوصی الزامی است")
-    @Size(min = 8, max = 64, message = "رمز کلید خصوصی باید بین ۸ تا ۶۴ کاراکتر باشد")
+    @Size(min = 12, max = 20, message = "رمز کلید خصوصی باید بین 12 تا 20 کاراکتر باشد")
     private String privateKeyPassword;
 
-    @DecimalMin(value = "0.0", message = "مبلغ نمی‌تواند منفی باشد")
+
     private BigDecimal amount;
 
-    @Min(value = 1, message = "تعداد امضا باید حداقل ۱ باشد")
     private int signatureCount;
+
 
     @Min(value = 1, message = "مدت اعتبار باید حداقل ۱ روز باشد")
     @Max(value = 3650, message = "مدت اعتبار نمی‌تواند بیش از ۳۶۵۰ روز باشد")
     private int validityDays;
+
 }

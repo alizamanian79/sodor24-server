@@ -1,7 +1,9 @@
 package com.app.server.repository.companies;
 
 import com.app.server.model.companies.CompanyCa;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -29,4 +31,8 @@ public interface CompanyCaRepository extends JpaRepository<CompanyCa,Long> {
             @Param("expireTime") LocalDateTime expireTime
     );
 
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT c FROM CompanyCa c WHERE c.slug = :slug")
+    Optional<CompanyCa> findBySlugForUpdate(@Param("slug") String slug);
 }

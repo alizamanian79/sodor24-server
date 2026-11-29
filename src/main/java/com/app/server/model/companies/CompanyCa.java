@@ -81,9 +81,12 @@ public class CompanyCa {
 
 
     @NotNull(message = "تعداد امضاها الزامی است")
-    @Min(value = 1, message = "تعداد امضاها باید حداقل 1 باشد")
     @Column(name = "signatures_count", nullable = false)
     private Integer signaturesCount;
+
+
+    private Integer totalSignatureCount;
+
 
 
     @Builder.Default

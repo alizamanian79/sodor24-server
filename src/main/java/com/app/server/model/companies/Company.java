@@ -45,6 +45,8 @@ public class Company {
     private String slug;
 
 
+
+    @Column(nullable = false,unique = true)
     @NotBlank(message = "لینک سایت نمیتواند خالی باشد")
     private String website;
 

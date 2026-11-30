@@ -44,6 +44,7 @@ public class UserController {
         return userService.getUserBySlug(slug);
     }
 
+
 //
 //    @PreAuthorize("hasRole('ADMIN')")
 //    @GetMapping("/{id}")

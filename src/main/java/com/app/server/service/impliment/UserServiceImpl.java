@@ -3,6 +3,7 @@ package com.app.server.service.impliment;
 import com.app.server.dto.request.RegisterRequestDto;
 import com.app.server.dto.request.users.ChangeAccountOtpRequestDto;
 import com.app.server.dto.request.users.VerifyAccountRequestDto;
+import com.app.server.dto.response.CustomResponseDto;
 import com.app.server.dto.response.MeResponseDto;
 import com.app.server.exception.AppNotFoundException;
 import com.app.server.model.User;
@@ -92,6 +93,28 @@ public class UserServiceImpl implements UserService {
     public User getUserBySlug(String slug) {
         return userRepository.getUserBySlug(slug).orElseThrow(()->new AppNotFoundException("کاربر با این شناسه پیدا نشد"));
 
+    }
+
+
+    @Override
+    public Map<String,Object> getUserBySlugForCa(String slug,String accessToken) {
+    User user = getUserBySlug(slug);
+
+        ExternalRequestDto req =ExternalRequestDto.builder()
+            .body(null)
+            .url(baseUrl+"/api/v1/users/sub/"+user.getSub())
+            .token(accessToken)
+            .method(Method.GET)
+            .build();
+      Map<String,Object> res =  externalRequest.sendRequest(req);
+
+      Map<String,Object> customResponse = new HashMap<>();
+      customResponse.put("firstName",res.get("firstName"));
+      customResponse.put("lastName",res.get("lastName"));
+      customResponse.put("phoneNumber",res.get("phoneNumber"));
+      customResponse.put("email",res.get("email"));
+
+    return customResponse;
     }
 
 }

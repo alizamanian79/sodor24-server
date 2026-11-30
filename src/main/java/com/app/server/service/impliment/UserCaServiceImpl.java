@@ -2,6 +2,7 @@ package com.app.server.service.impliment;
 
 import com.app.server.dto.request.UserCaRequestDto;
 import com.app.server.exception.AppBadRequestException;
+import com.app.server.exception.AppForbiddenException;
 import com.app.server.exception.AppNotFoundException;
 import com.app.server.model.User;
 import com.app.server.model.UserCa;
@@ -79,6 +80,12 @@ public class UserCaServiceImpl implements UserCaService {
             );
         }
 
+        if (!companyCa.isActive() || !companyCa.isValid()){
+            throw new AppForbiddenException(
+                    "فعالیت معلق یا بدون اجازه میباشد"
+            );
+        }
+
         UserCa userCa = UserCa.builder()
                 .companyCa(companyCa)
                 .user(user)
@@ -95,12 +102,12 @@ public class UserCaServiceImpl implements UserCaService {
                 )
                 .build();
 
-        companyCa.setSignaturesCount(
-                companyCa.getSignaturesCount() - req.getSignatureCount()
-        );
+
 
         return userCaRepository.save(userCa);
     }
+
+
 
 
 
@@ -113,11 +120,28 @@ public class UserCaServiceImpl implements UserCaService {
     }
 
 
+    // fixing call back url
     @Transactional
-    public UserCa callBackUserCa(String slug){
-
-
+    public UserCa callBackUserCa(String slug,String accessToken){
         UserCa userca = findUserCaBySlug(slug);
+        Map<String,Object> user = userService.getUserBySlugForCa(slug,accessToken);
+
+//        CreatePersonCertificateRequestDto req = CreatePersonCertificateRequestDto.builder()
+//                .companyId(userca.getCompanyCa().getCaId())
+//                .username(userca.get)
+//
+//                .build();
+
+
+
+
+
+
+        certificateProducer.createPersonCertificate();
+
+
+
+
         userca.setActive(true);
         userca.setValid(true);
         userca.setCaId("");
@@ -126,8 +150,9 @@ public class UserCaServiceImpl implements UserCaService {
 
 
         CompanyCa companyCa = userca.getCompanyCa();
-        companyCa.setSignaturesCount(companyCa.getSignaturesCount() - userca.getSignatureCount());
-
+        companyCa.setSignaturesCount(
+                companyCa.getSignaturesCount() - userca.getTotalSignatureCount()
+        );
         return userca;
     }
 

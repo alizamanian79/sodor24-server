@@ -1,9 +1,13 @@
 package com.app.server.util.signature_service_producer.dto.request.ca;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 
+@AllArgsConstructor
+@NoArgsConstructor
 @Builder
 @Data
 public class CreatePersonCertificateRequestDto {
@@ -30,8 +34,6 @@ public class CreatePersonCertificateRequestDto {
 
 
     private String privateKeyPassword;
-
-
     private String caPrivateKeyPassword;
 
 

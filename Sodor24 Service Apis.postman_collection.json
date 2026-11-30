@@ -2773,7 +2773,7 @@
           "response": []
         },
         {
-          "name": "List Copy",
+          "name": "Find User By Slug",
           "request": {
             "auth": {
               "type": "bearer",
@@ -2788,7 +2788,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{HOST}}/api/v1/ca/users/34933515/callback",
+              "raw": "{{HOST}}/api/v1/ca/users/find-user-by-slug/{{USER_SLUG}}",
               "host": [
                 "{{HOST}}"
               ],
@@ -2797,8 +2797,38 @@
                 "v1",
                 "ca",
                 "users",
-                "34933515",
-                "callback"
+                "find-user-by-slug",
+                "{{USER_SLUG}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Callback",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{HOST}}/api/v1/ca/users",
+              "host": [
+                "{{HOST}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ca",
+                "users"
               ]
             }
           },

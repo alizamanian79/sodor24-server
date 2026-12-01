@@ -17,11 +17,17 @@ import com.app.server.util.signature_service_producer.dto.request.ca.CreatePerso
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -122,25 +128,30 @@ public class UserCaServiceImpl implements UserCaService {
 
     // fixing call back url
     @Transactional
-    public UserCa callBackUserCa(String slug,String accessToken){
-        UserCa userca = findUserCaBySlug(slug);
-        Map<String,Object> user = userService.getUserBySlugForCa(slug,accessToken);
+    public UserCa callBackUserCa(String userSlug,String userCaSlug , String accessToken){
+        UserCa userca = findUserCaBySlug(userCaSlug);
+        Map<String,Object> user = userService.getUserBySlugForCa(userSlug,accessToken);
 
-//        CreatePersonCertificateRequestDto req = CreatePersonCertificateRequestDto.builder()
-//                .companyId(userca.getCompanyCa().getCaId())
-//                .username(userca.get)
-//
-//                .build();
+        CreatePersonCertificateRequestDto req = CreatePersonCertificateRequestDto.builder()
+                .companyId(userca.getCompanyCa().getCaId())
+                .username(user.get("firstName").toString()+user.get("lastName").toString()+"at" + userca.getCompanyCa().getCompany().getWebsite())
+                .userId(userca.getUser().getSub())
+                .department("")
+                .country(userca.getCompanyCa().getCountry())
+                .state("iran")
+                .location("iran")
+                .email(user.get("email").toString())
+                .validityDays(userca.getValidityDays())
+                .privateKeyPassword(userca.getPrivateKeyPassword())
+                .caPrivateKeyPassword(userca.getCompanyCa().getPrivateKeyPassword())
+                .build();
 
 
 
+        Map<String , Object> res = certificateProducer.createPersonCertificate(req);
 
 
-
-        certificateProducer.createPersonCertificate();
-
-
-
+        System.out.println(res);
 
         userca.setActive(true);
         userca.setValid(true);
@@ -156,32 +167,24 @@ public class UserCaServiceImpl implements UserCaService {
         return userca;
     }
 
+    @Override
+    public Map<String, Object> downloadPrivateKeyFile(String slug) {
 
+        UserCa ca = findUserCaBySlug(slug);
 
-    public Map<String,Object> sendRequestToService(UserCa ca){
+        Map<String, String> request = new HashMap<>();
+        request.put("companyId", ca.getCompanyCa().getCaId());
+        request.put("userId", ca.getUser().getSub());
+        request.put("password", ca.getPrivateKeyPassword());
 
-        // Company ca id in signature service
-        String companyId = ca.getCompanyCa().getCaId();
-        String companyPassword = ca.getCompanyCa().getPrivateKeyPassword();
+        log.info("Sending private key download request");
 
-        // create a method for finding user
+        Map<String, Object> result =
+                certificateProducer.downloadUserPrivateKey(request);
 
-
-        CreatePersonCertificateRequestDto request = CreatePersonCertificateRequestDto.builder()
-                .companyId(companyId)
-                .userId(ca.getUser().getSub())
-                .username("username")
-                .department("")
-                .country("")
-                .state("")
-                .location("")
-                .email("")
-                .validityDays(ca.getValidityDays())
-                .privateKeyPassword(ca.getPrivateKeyPassword())
-                .caPrivateKeyPassword(companyPassword)
-                .build();
-     return    certificateProducer.createPersonCertificate(request);
+       return result;
     }
+
 
 
 

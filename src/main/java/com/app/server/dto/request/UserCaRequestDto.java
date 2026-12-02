@@ -25,7 +25,7 @@ public class UserCaRequestDto {
     @NotBlank(message = "شناسه گواهی شرکت الزامی است")
     private String companyCaSlug;
 
-    @ToString.Exclude // جلوگیری از لو رفتن رمز در لاگ
+    @ToString.Exclude
     @NotBlank(message = "رمز کلید خصوصی الزامی است")
     @Size(min = 12, max = 20, message = "رمز کلید خصوصی باید بین 12 تا 20 کاراکتر باشد")
     private String privateKeyPassword;

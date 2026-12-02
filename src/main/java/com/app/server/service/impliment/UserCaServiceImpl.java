@@ -168,21 +168,31 @@ public class UserCaServiceImpl implements UserCaService {
     }
 
     @Override
-    public Map<String, Object> downloadPrivateKeyFile(String slug) {
+    public byte[] downloadPrivateKeyFile(String slug) {
 
         UserCa ca = findUserCaBySlug(slug);
 
-        Map<String, String> request = new HashMap<>();
-        request.put("companyId", ca.getCompanyCa().getCaId());
-        request.put("userId", ca.getUser().getSub());
-        request.put("password", ca.getPrivateKeyPassword());
 
         log.info("Sending private key download request");
+
+        Map<String, String> request = new HashMap<>();
+        request.put("companyId", slug);
+        request.put("password", ca.getPrivateKeyPassword());
+        request.put("userId", ca.getCaId());
 
         Map<String, Object> result =
                 certificateProducer.downloadUserPrivateKey(request);
 
-       return result;
+        System.out.println(result);
+        String base64 = (String) result.get("encryptedPrivateKeyBase64");
+        if (base64 == null || base64.isBlank()) {
+            throw new AppBadRequestException("کلید خصوصی در پاسخ موجود نیست");
+        }
+
+        byte[] keyBytes = Base64.getDecoder().decode(base64);
+
+
+       return keyBytes;
     }
 
 

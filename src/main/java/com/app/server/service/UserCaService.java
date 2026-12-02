@@ -15,5 +15,5 @@ public interface UserCaService {
     UserCa updateUserCaBySlug(String slug);
     List<UserCa> myCas(String sub);
     UserCa callBackUserCa(String userSlug,String userCaSlug , String accessToken);
-    Map<String, Object> downloadPrivateKeyFile(String userCaSlug);
+    byte[] downloadPrivateKeyFile(String userCaSlug);
 }

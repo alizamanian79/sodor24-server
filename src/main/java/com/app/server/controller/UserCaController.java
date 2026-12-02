@@ -74,37 +74,13 @@ public class UserCaController {
 
     @PostMapping("/download/private-key/{caSlug}")
     ResponseEntity<byte[]> downloadUserPrivateKey(@PathVariable String caSlug){
-        Map<String , Object> result = userCaService.downloadPrivateKeyFile(caSlug);
-        log.info("Private key response: {}", result);
-
-        if (result == null || result.isEmpty()) {
-            throw new AppBadRequestException("پاسخی از سرویس گواهی دریافت نشد");
-        }
-
-        if (Boolean.FALSE.equals(result.get("success"))) {
-            String message = String.valueOf(result.getOrDefault("msg", "خطا در دریافت کلید خصوصی"));
-
-            return ResponseEntity.badRequest()
-                    .contentType(MediaType.TEXT_PLAIN)
-                    .body(message.getBytes(StandardCharsets.UTF_8));
-        }
-
-        String base64 = (String) result.get("encryptedPrivateKeyBase64");
-
-        if (base64 == null || base64.isBlank()) {
-            throw new AppBadRequestException("کلید خصوصی در پاسخ موجود نیست");
-        }
-
-        byte[] keyBytes = Base64.getDecoder().decode(base64);
-
+        byte[] result = userCaService.downloadPrivateKeyFile(caSlug);
         return ResponseEntity.ok()
-                .header(
-                        HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=\"private_key.key\""
-                )
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"private_key"  + ".key\"")
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .contentLength(keyBytes.length)
-                .body(keyBytes);
+                .contentLength(result.length)
+                .body(result);
     }
 
 

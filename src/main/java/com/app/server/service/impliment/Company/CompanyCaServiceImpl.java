@@ -12,14 +12,10 @@ import com.app.server.model.companies.CompanyCa;
 import com.app.server.model.companies.Company;
 import com.app.server.model.companies.CompanySubscriptionPlan;
 import com.app.server.repository.companies.CompanyCaRepository;
-import com.app.server.service.CompanyCaService;
-import com.app.server.service.CompanyService;
-import com.app.server.service.CompanySubscriptionPlanService;
-import com.app.server.service.UserService;
-import com.app.server.util.notification_service.NotificationRequestDto;
-import com.app.server.util.notification_service.NotificationService;
-import com.app.server.util.notification_service.NotificationType;
-import com.app.server.util.signature_service_producer.CertificateProducer;
+import com.app.server.service.*;
+
+import com.app.server.util.signature_service_producer.CompanyCaProducer;
+import com.app.server.util.signature_service_producer.dto.companyCa.response.CreateCompanyCaResponseDto;
 import com.app.server.util.wallet_service_producer.TransactionRMQProducer;
 import com.app.server.util.wallet_service_producer.WalletRMQProducer;
 import com.app.server.util.wallet_service_producer.dto.request.PaymentRequestDto;
@@ -52,7 +48,9 @@ public class CompanyCaServiceImpl implements CompanyCaService {
     private final CompanyCaRepository companyCaRepository;
     public static final String  CACHE_NAME="companyCaCache";
     private final PasswordEncoder passwordEncoder;
-    private final CertificateProducer certificateProducer;
+
+    private final CompanyCaProducer companyCaProducer;
+
     private final WalletRMQProducer walletRMQProducer;
     private final TransactionRMQProducer transactionRMQProducer;
     private final UserService userService;
@@ -286,24 +284,26 @@ public class CompanyCaServiceImpl implements CompanyCaService {
 
 
     @Transactional
-    public CompanyCa createCaSignatureService(CompanyCa companyCa){
-        com.app.server.util.signature_service_producer.dto.request.ca.CreateCompanyCaRequestDto
-                request = com.app.server.util.signature_service_producer.dto.request.ca.CreateCompanyCaRequestDto.
-                builder()
-                .companyId(companyCa.getCompany().getWebsite().toLowerCase())
-                .companyName(companyCa.getCompany().getCompanyName().toLowerCase())
-                .state(companyCa.getCompany().getState())
-                .location(companyCa.getCompany().getLocation())
-                .country(companyCa.getCompany().getCountry())
-                .validityDays(companyCa.getValidityDays())
-                .privateKeyPassword(companyCa.getPrivateKeyPassword())
+    public CompanyCa createCaSignatureService(CompanyCa req){
+
+        var sendReq = com.app.server.util.signature_service_producer.dto.companyCa.request.CreateCompanyCaRequestDto.builder()
+                .companyId(req.getCompany().getWebsite())
+                .companyName(req.getCompany().getCompanyName())
+                .state(req.getCompany().getState())
+                .country(req.getCountry())
+                .location(req.getLocation())
+                .validityDays(req.getValidityDays())
+                .privateKeyPassword(req.getPrivateKeyPassword())
                 .build();
-        Map<String, Object> data = certificateProducer.createCompanyCa(request);
-        companyCa.setCaId(data.get("companyId").toString());
-        companyCa.setActive(true);
-        companyCa.setValid(true);
-        companyCa.setStatus("paid");
-        companyCaRepository.save(companyCa);
+        CreateCompanyCaResponseDto res = companyCaProducer.createCompanyCa(sendReq);
+
+
+
+        req.setCaId(res.getCompanyId());
+        req.setActive(true);
+        req.setValid(true);
+        req.setStatus("paid");
+        companyCaRepository.save(req);
 
         // notification after buy service should be
 //        notificationService.notify(new NotificationRequestDto(
@@ -314,7 +314,7 @@ public class CompanyCaServiceImpl implements CompanyCaService {
 //                      +"سرویس ما با موفقیت خریداری شد"
 //                       ));
 
-        return companyCa;
+        return req;
     }
 
 

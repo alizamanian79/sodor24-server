@@ -19,7 +19,7 @@ public class EmailNotificationSender implements NotificationSender {
 
     private final JavaMailSender mailSender;
 
-    @Value("${notification.mail.from}")
+    @Value("${applications.services.notification-service.mail.from}")
     private String from;
 
 

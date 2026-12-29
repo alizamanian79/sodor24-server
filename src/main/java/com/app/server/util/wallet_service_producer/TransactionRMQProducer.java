@@ -14,24 +14,13 @@ public class TransactionRMQProducer {
 
 
 
-    @Value("${application.wallet-service.rabbitmq.routing.transaction-list}")
-    private String transactionListRoutingKey;
 
+    private String exchange="wallet.exchange";
+    private String transactionListRoutingKey="transaction.list.routing-key";
+    private String getTransactionBySlugRoutingKey="get.transaction.by.slug.routing-key";
+    private String getTransactionInDateRoutingKey="get.transaction.in.date.routing-key";
+    private String deleteTransactionBySlugRoutingKey="delete.transaction.by.slug.routing-key";
 
-    @Value("${application.wallet-service.rabbitmq.routing.get-transaction-by-slug}")
-    private String getTransactionBySlugRoutingKey;
-
-
-
-    @Value("${application.wallet-service.rabbitmq.routing.get-transaction-in-date}")
-    private String getTransactionInDateRoutingKey;
-
-    @Value("${application.wallet-service.rabbitmq.routing.delete-transaction-by-slug}")
-    private String deleteTransactionBySlugRoutingKey;
-
-
-    @Value("${application.wallet-service.rabbitmq.exchange}")
-    private String exchange;
 
 
     private final RabbitTemplate rabbitTemplate;

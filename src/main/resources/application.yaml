@@ -1,0 +1,116 @@
+server:
+  port: ${SERVER_PORT:8181}
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: sodor24-server
+
+  # ==================== JPA / MySQL ==================== #
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://127.0.0.1:3306/sodor24db?createDatabaseIfNotExist=true}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:1234}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+
+  # ==================== Redis ==================== #
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      password: ${SPRING_DATA_REDIS_PASSWORD:guest}
+
+  # ==================== RabbitMQ ==================== #
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:guest}
+    password: ${SPRING_RABBITMQ_PASSWORD:guest}
+
+  # ==================== Keycloak ==================== #
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_SERVICE_HOST:http://localhost:8080}/realms/${KEYCLOAK_SERVICE_REALM:sodor24-realm}
+          jwk-set-uri: ${KEYCLOAK_SERVICE_HOST:http://localhost:8080}/realms/${KEYCLOAK_SERVICE_REALM:sodor24-realm}/protocol/openid-connect/certs
+
+  # ==================== SMTP ==================== #
+  mail:
+    host: ${MAIL_SERVICE_HOST:smtp.gmail.com}
+    port: ${MAIL_SERVICE_PORT:587}
+    username: ${MAIL_SERVICE_USERNAME:sodor24.ir@gmail.com}
+    password: ${MAIL_SERVICE_PASSWORD:jvfj vbut bfhm mjww}
+    properties:
+      mail:
+        debug: true
+        smtp:
+          auth: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+          starttls:
+            enable: true
+            required: true
+
+boycott:
+  countries: ""
+  # countries: United States
+
+
+# ==================== SMS ==================== #
+niazpardaz:
+  sms:
+    api-key: ${NIAZPARDAZ_SMS_SERVICE_SMS_API_KEY:lLr5LXq8Gxo9tFk1GHU9vQceBbzIADyfRTaJGOeSy5vFGVnLQiezcdLT8ysVDdvtYcIO6HRLrwDap2s0}
+    connect-timeout: ${NIAZPARDAZ_SMS_SERVICE_SMS_CONNECT_TIMEOUT:10000}
+    read-timeout: ${NIAZPARDAZ_SMS_SERVICE_SMS_READ_TIMEOUT:30000}
+  sender:
+    number: ${NIAZPARDAZ_SMS_SERVICE_SENDER_NUMBER:10009611}
+
+
+
+
+
+
+applications:
+
+  services:
+
+    client-service:
+      host: ${CLIENT_SERVICE_HOST:http://192.168.1.7:3000}
+
+    keycloak-service:
+      client:
+        id: ${KEYCLOAK_SERVICE_CLIENT_ID:signature-service}
+
+    authentication-service:
+      url: ${AUTHENTICATION_SERVICE_URL:http://localhost:8081}
+
+    notification-service:
+      mail:
+        from: ${MAIL_SERVICE_FROM:sodor24.ir@gmail.com}
+
+
+
+
+
+
+
+
+
+
+notification:
+  mail:
+    from: ${MAIL_FROM:sodor24.ir@gmail.com}

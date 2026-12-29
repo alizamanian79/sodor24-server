@@ -19,7 +19,7 @@ public class DevEmailNotificationSender implements NotificationSender {
 
     private final JavaMailSender mailSender;
 
-    @Value("${notification.mail.from}")
+    @Value("${applications.services.notification-service.mail.from}")
     private String from;
 
 
@@ -38,5 +38,6 @@ public class DevEmailNotificationSender implements NotificationSender {
 
         mailSender.send(mail);
         log.info("Email sent to {}", request.getRecipient());
+        log.info("sms: {}", request.getMessage());
     }
 }

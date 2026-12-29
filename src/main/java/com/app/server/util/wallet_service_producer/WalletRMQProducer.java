@@ -15,32 +15,19 @@ public class WalletRMQProducer {
     private final RabbitTemplate rabbitTemplate;
     private final ObjectMapper objectMapper;
 
-    @Value("${application.wallet-service.rabbitmq.exchange}")
-    public String exchange;
 
-    @Value("${application.wallet-service.rabbitmq.routing.create-wallet}")
-    public String createWalletRoutingKey;
+    public String exchange="wallet.exchange";
+    public String createWalletRoutingKey="wallet.create.routing-key";
+    private String getWalletRoutingKey="wallet.get.routing-key";
+    private String activeWalletRoutingKey="wallet.active.routing-key";
+    private String listWalletRoutingKey="wallet.list.routing-key";
+    private String deleteWalletRoutingKey="wallet.delete.routing-key";
+    private String updateWalletRoutingKey="wallet.update.sub.routing-key";
+    private String paymentRequestWalletRoutingKey="wallet.request.payment.routing-key";
+    private String paymentVerifierWalletRoutingKey="wallet.verifier.payment.routing-key";
+    private String financialFoundRoutingKey="financial.fund.routing-key";
 
-    @Value("${application.wallet-service.rabbitmq.routing.get-wallet}")
-    private String getWalletRoutingKey;
 
-    @Value("${application.wallet-service.rabbitmq.routing.active-wallet}")
-    private String activeWalletRoutingKey;
-
-    @Value("${application.wallet-service.rabbitmq.routing.list-wallet}")
-    private String listWalletRoutingKey;
-
-    @Value("${application.wallet-service.rabbitmq.routing.delete-wallet}")
-    private String deleteWalletRoutingKey;
-
-    @Value("${application.wallet-service.rabbitmq.routing.update-sub-wallet}")
-    private String updateWalletRoutingKey;
-
-    @Value("${application.wallet-service.rabbitmq.routing.payment-request-wallet}")
-    private String paymentRequestWalletRoutingKey;
-
-    @Value("${application.wallet-service.rabbitmq.routing.payment-verifier-wallet}")
-    private String paymentVerifierWalletRoutingKey;
 
 
     private <T> T send(String routingKey, Object payload, Class<T> responseType) {
@@ -80,4 +67,9 @@ public class WalletRMQProducer {
     public WalletResponseDto paymentVerifier(PaymentVerifierRequestDto req) {
         return send(paymentVerifierWalletRoutingKey, req, WalletResponseDto.class);
     }
+
+    public WalletResponseDto financialFund() {
+        return send(financialFoundRoutingKey, "",WalletResponseDto.class);
+    }
+
 }

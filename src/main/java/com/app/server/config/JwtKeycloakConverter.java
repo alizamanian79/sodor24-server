@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 @Component
 public class JwtKeycloakConverter implements Converter<Jwt, AbstractAuthenticationToken> {
 
-    @Value("${application.keycloak.client.id}")
+    @Value("${applications.services.keycloak-service.client.id}")
     private String clientId;
 
     @Override

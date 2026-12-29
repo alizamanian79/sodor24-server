@@ -32,7 +32,7 @@ public class UserServiceImpl implements UserService {
 
     private final ExternalRequest externalRequest;
 
-    @Value("${auth-service.base-url:http://localhost:8081}")
+    @Value("${applications.services.authentication-service.url}")
     private String baseUrl;
 
 

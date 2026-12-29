@@ -26,7 +26,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    @Value("${app.client.host}")
+    @Value("${applications.services.client-service.host}")
     private String clientHost;
 
     private final CustomAccessDeniedHandler accessDeniedHandler;

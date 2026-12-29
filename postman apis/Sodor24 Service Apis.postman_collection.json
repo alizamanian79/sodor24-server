@@ -2060,7 +2060,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"website\": \"sodor24.ir\",\r\n    \"companyName\": \"صدور24\",\r\n    \"location\": \"تهران\",\r\n    \"description\": \"description\",\r\n    \"completeDescriptions\": \"salaaaaaaaam\",\r\n    \"state\": \"تهران\",\r\n    \"country\": \"ایران\",\r\n    \"privateKeyPassword\": \"{{COMPANY_CA_PASSWORD}}\"\r\n}",
+                  "raw": "{\r\n    \"website\": \"{{COMPANY_CA_WEBSITE}}\",\r\n    \"companyName\": \"{{COMPANY_CA_WEBSITE}}\",\r\n    \"location\": \"تهران\",\r\n    \"description\": \"description\",\r\n    \"completeDescriptions\": \"completed Description\",\r\n    \"state\": \"Tehran\",\r\n    \"country\": \"IR\",\r\n    \"privateKeyPassword\": \"{{COMPANY_CA_PRIVATEKEY_PASSWORD}}\"\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -2415,7 +2415,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n  \"companySlug\": \"{{COMPANY_SLUG}}\",\r\n  \"subscriptionPlanSlug\": \"{{COMPANY_SUBSCRIPTION_SLUG}}\",\r\n  \"privateKeyPassword\":\"{{COMPANY_CA_PASSWORD}}\"\r\n}",
+                  "raw": "{\r\n  \"companySlug\": \"{{COMPANY_SLUG}}\",\r\n  \"subscriptionPlanSlug\": \"{{COMPANY_SUBSCRIPTION_SLUG}}\",\r\n  \"privateKeyPassword\":\"{{COMPANY_CA_PRIVATEKEY_PASSWORD}}\"\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -2705,6 +2705,27 @@
       "item": [
         {
           "name": "Create User Ca",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let res = pm.response.json();\r",
+                  "pm.environment.set(\"USER_CA_ID\", res.slug);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "bearer",
@@ -2720,7 +2741,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"userSlug\":\"{{USER_SLUG}}\",\r\n    \"companyCaSlug\":\"{{COMPANY_CA_SLUG}}\",\r\n    \"privateKeyPassword\":\"P$5sw5de59ed5\",\r\n    \"amount\":0.0,\r\n    \"signatureCount\":100,\r\n    \"validityDays\":30\r\n}",
+              "raw": "{\r\n    \"userSlug\":\"{{USER_SLUG}}\",\r\n    \"companyCaSlug\":\"{{COMPANY_CA_SLUG}}\",\r\n    \"privateKeyPassword\":\"P$5sw5de59ed5\",\r\n    \"amount\":0.0,\r\n    \"signatureCount\":10,\r\n    \"validityDays\":2\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2737,6 +2758,39 @@
                 "v1",
                 "ca",
                 "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Callback",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{HOST}}/api/v1/ca/users/{{USER_SLUG}}/callback/69140578",
+              "host": [
+                "{{HOST}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ca",
+                "users",
+                "{{USER_SLUG}}",
+                "callback",
+                "69140578"
               ]
             }
           },
@@ -2799,39 +2853,6 @@
                 "users",
                 "find-user-by-slug",
                 "{{USER_SLUG}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Callback",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{ACCESS_TOKEN}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{HOST}}/api/v1/ca/users/56224875/callback/62490824",
-              "host": [
-                "{{HOST}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "ca",
-                "users",
-                "56224875",
-                "callback",
-                "62490824"
               ]
             }
           },

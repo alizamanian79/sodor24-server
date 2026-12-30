@@ -63,7 +63,6 @@ public class UserCa {
     private String slug;
 
 
-    @Column(unique = true)
     private String caId;
 
     private BigDecimal amount;

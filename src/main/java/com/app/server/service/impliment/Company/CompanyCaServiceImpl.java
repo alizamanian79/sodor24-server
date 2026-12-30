@@ -285,7 +285,6 @@ public class CompanyCaServiceImpl implements CompanyCaService {
 
     @Transactional
     public CompanyCa createCaSignatureService(CompanyCa req){
-
         var sendReq = com.app.server.util.signature_service_producer.dto.companyCa.request.CreateCompanyCaRequestDto.builder()
                 .companyId(req.getCompany().getWebsite())
                 .companyName(req.getCompany().getCompanyName())
@@ -293,7 +292,7 @@ public class CompanyCaServiceImpl implements CompanyCaService {
                 .country(req.getCountry())
                 .location(req.getLocation())
                 .validityDays(req.getValidityDays())
-                .privateKeyPassword(req.getPrivateKeyPassword())
+                .privateKeyPassword(passwordEncoder.encode( req.getCompany().getPrivateKeyPassword()))
                 .build();
         CreateCompanyCaResponseDto res = companyCaProducer.createCompanyCa(sendReq);
 

@@ -14,8 +14,10 @@ import com.app.server.service.UserService;
 import com.app.server.util.signature_service_producer.UserCaProducer;
 import com.app.server.util.signature_service_producer.dto.userCa.request.CreateUserCaRequestDto;
 import com.app.server.util.signature_service_producer.dto.userCa.request.DownloadUserCaCertificateRequestDto;
+import com.app.server.util.signature_service_producer.dto.userCa.request.DownloadUserCaPrivateKeyRequestDto;
 import com.app.server.util.signature_service_producer.dto.userCa.response.CreateUserCaResponseDto;
 import com.app.server.util.signature_service_producer.dto.userCa.response.DownloadUserCaCertificateResponseDto;
+import com.app.server.util.signature_service_producer.dto.userCa.response.DownloadUserCaPrivateKeyResponseDto;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -167,25 +169,11 @@ public class UserCaServiceImpl implements UserCaService {
     }
 
     @Override
-    public ResponseEntity<byte[]> downloadPrivateKeyFile(String slug) {
+    public ResponseEntity<byte[]> downloadUserCaPrivateKeyFile(DownloadUserCaPrivateKeyRequestDto req) {
 
-        UserCa ca = findUserCaBySlug(slug);
-
-
-        log.info("Sending private key download request");
-
-        Map<String, String> request = new HashMap<>();
-        request.put("companyId", slug);
-        request.put("password", ca.getPrivateKeyPassword());
-        request.put("userId", ca.getCaId());
-
-        DownloadUserCaCertificateResponseDto result =
-                certificateProducer.downloadUserCaCertificate(DownloadUserCaCertificateRequestDto.builder()
-                                .companyId(slug)
-                                .userId(ca.getCaId())
-                        .build());
-
-        return result.downloadUserCaCertificateFile();
+        req.setPrivateKeyPassword(passwordEncoder.encode(req.getPrivateKeyPassword()));
+        DownloadUserCaPrivateKeyResponseDto res = certificateProducer.downloadUserCaPrivateKey(req);
+        return res.downloadUserCaPrivateKeyFile();
     }
 
 

@@ -5,6 +5,7 @@ import com.app.server.dto.response.CustomResponseDto;
 import com.app.server.model.UserCa;
 import com.app.server.service.UserCaService;
 import com.app.server.service.UserService;
+import com.app.server.util.signature_service_producer.dto.userCa.request.DownloadUserCaPrivateKeyRequestDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -68,9 +69,10 @@ public class UserCaController {
     }
 
 
-    @PostMapping("/download/private-key/{caSlug}")
-    ResponseEntity<byte[]> downloadUserPrivateKey(@PathVariable String caSlug){
-        return downloadUserPrivateKey(caSlug);
+    @PostMapping("/download/private-key")
+    ResponseEntity<byte[]> downloadUserCaPrivateKeyFile(@RequestBody DownloadUserCaPrivateKeyRequestDto req){
+
+        return userCaService.downloadUserCaPrivateKeyFile(req);
     }
 
 
